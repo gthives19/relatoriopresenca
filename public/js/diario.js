@@ -854,7 +854,13 @@ function renderCalendar() {
   });
 }
 
+function _hideSkeleton() {
+  const cal = document.getElementById('cal-picker');
+  if (cal && cal.querySelector('.skel-cal')) cal.innerHTML = '';
+}
+
 function showDiarioZero() {
+  _hideSkeleton();
   const ws = document.getElementById('workspace');
   const ov = document.getElementById('zero-state-overlay');
   if (ws) ws.hidden = true;
