@@ -1,0 +1,52 @@
+# Planilhas de dados — não versionar
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+
+# Arquivos de dados brutos / exportações
+*.csv
+dados_dashboard.json
+dados_*.json
+
+# Backups de editor
+*.bak
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Imagens soltas (não são assets do projeto)
+*.jpeg
+*.jpg
+*.png
+!icons/*.png
+!public/icons/*.png
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Dados exportados pelo servidor (gerados em runtime, contêm dados de funcionários)
+public/js/dados_semanal.js
+public/js/dados_diario.js
+
+# Pasta de dados (xlsx ficam locais)
+data/
+
+# Editor / IDE
+.vscode/
+*.code-workspace
+
+# Binaries
+node-v20.11.1-win-x64/
+

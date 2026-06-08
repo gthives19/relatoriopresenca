@@ -1,0 +1,57 @@
+/* ── Estilos exclusivos do Espelho Ponto (complementa diario.css) ── */
+
+/* Disclaimer banner */
+.disclaimer {
+  background: #1e3a8a;
+  color: #fff;
+  padding: 7px 24px;
+  font-size: 11px;
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.disclaimer strong { font-weight: 700; }
+
+/* KPI strip na sidebar */
+.kpi-row { display: flex; flex-direction: column; gap: 8px; }
+.kpi { background: var(--card); border-radius: 10px; padding: 12px 14px; border: 1px solid var(--border); box-shadow: 0 1px 5px rgba(0,0,0,.05); position: relative; overflow: hidden; }
+.kpi::after { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; }
+.kpi.c-blue::after  { background: var(--accent); }
+.kpi.c-green::after { background: var(--green); }
+.kpi.c-red::after   { background: var(--red); }
+.kpi.c-gold::after  { background: var(--gold); }
+.kpi-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 4px; }
+.kpi-val { font-family: var(--f-mono); font-size: 26px; font-weight: 700; line-height: 1; }
+.kpi.c-blue  .kpi-val { color: var(--accent); }
+.kpi.c-green .kpi-val { color: var(--green); }
+.kpi.c-red   .kpi-val { color: var(--red); }
+.kpi.c-gold  .kpi-val { color: var(--gold); }
+
+/* Colunas da tabela */
+th.th-id  { text-align: left; min-width: 200px; }
+th.th-day { min-width: 140px; text-align: center; }
+th.th-tot { min-width: 80px;  text-align: center; }
+
+td.td-id  { padding: 8px 14px; white-space: normal; }
+td.td-day { text-align: center; padding: 4px 6px; white-space: normal; }
+td.td-tot { text-align: center; font-family: var(--f-mono); font-size: 14px; font-weight: 700; color: var(--navy); }
+
+.td-nome { font-weight: 600; font-size: 12px; color: var(--text); }
+.td-mat  { font-family: var(--f-mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* Células de dia */
+.cell-pres { background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 6px; padding: 5px 8px; }
+.cell-est  { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 5px 8px; }
+.cell-falt { background: var(--red-bg); border: 1px solid var(--red-border); border-radius: 6px; padding: 6px 8px; text-align: center; font-family: var(--f-mono); font-size: 11px; font-weight: 700; color: var(--red); letter-spacing: .5px; }
+.cell-obs  { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 5px 8px; font-size: 10px; color: var(--text-muted); font-style: italic; text-align: center; }
+.cell-vazio { color: var(--text-light); text-align: center; font-size: 16px; }
+
+/* Grade E1/S1/E2/S2 */
+.punch-grid { display: grid; grid-template-columns: 20px 1fr; gap: 1px 4px; }
+.punch-lbl  { font-family: var(--f-mono); font-size: 9px; font-weight: 700; color: var(--text-muted); text-align: right; line-height: 16px; }
+.punch-val  { font-family: var(--f-mono); font-size: 12px; font-weight: 600; color: var(--text); line-height: 16px; }
+.cell-ht    { font-family: var(--f-mono); font-size: 10px; color: var(--text-muted); margin-top: 3px; text-align: right; }
+.est-tag    { font-size: 9px; background: #fde68a; color: #92400e; border-radius: 3px; padding: 0 3px; margin-left: 3px; font-weight: 700; }

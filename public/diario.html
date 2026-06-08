@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d1b3e">
+<title>Presença Diária — Gestão de Pessoas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/diario.css?v=4">
+<link rel="stylesheet" href="css/cal.css?v=4">
+</head>
+<body>
+  <nav class="dash-nav" aria-label="Navegação entre dashboards">
+    <div class="logo-emp"><img src="icons/logo_consilos.png" alt="Consilos"></div>
+    <a href="semanal.html" class="dash-nav__link">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M3 9h18M9 9v13" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+      Relatório Semanal
+    </a>
+    <a href="diario.html" class="dash-nav__link dash-nav__link--active" aria-current="page">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M3 9h18" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="8" cy="14" r="1" fill="currentColor"/>
+        <circle cx="12" cy="14" r="1" fill="currentColor"/>
+        <circle cx="16" cy="14" r="1" fill="currentColor"/>
+      </svg>
+      Presença Diária
+    </a>
+    <label for="upload-diario" class="dash-nav__link" id="upload-nav-btn" style="cursor:pointer;margin-left:auto;" title="Carregar planilha Banco_De_Dados_Dash.xlsx">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <span id="upload-label-text">Carregar Dados</span>
+    </label>
+    <input type="file" id="upload-diario" accept=".xlsx" hidden>
+  </nav>
+
+
+<div class="filters-bar">
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchBox" placeholder="Buscar por nome, matrícula ou recurso…" oninput="applyFilters()">
+  </div>
+
+  <div class="fb-group">
+    <label class="fb-label" for="filterSetor">SETOR</label>
+    <select class="fb-select" id="filterSetor" onchange="applyFilters()">
+      <option value="">Todos os Setores</option>
+    </select>
+  </div>
+
+  <div class="fb-group">
+    <label class="fb-label" for="filterTurno">TURNO</label>
+    <select class="fb-select" id="filterTurno" onchange="applyFilters()">
+      <option value="">Todos os Turnos</option>
+    </select>
+  </div>
+
+  <select class="fb-select" id="filterStatus" onchange="applyFilters()">
+    <option value="">Todos os Status</option>
+    <option value="PRESENTE">Presentes</option>
+    <option value="AUSENTE">Ausentes</option>
+    <option value="EM ANDAMENTO">Em Andamento</option>
+    <option value="AGUARDANDO">Aguardando</option>
+    <option value="FÉRIAS">Férias</option>
+    <option value="AFASTAMENTO">Afastamento</option>
+  </select>
+
+  <button class="fb-clear-btn" id="clearFiltersBtn" onclick="clearAllFilters()" title="Limpar todos os filtros">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    Limpar Filtros
+  </button>
+
+  <span class="last-update" id="lastUpdate"></span>
+</div>
+
+<div id="ia-4t-disclaimer" class="ia-disclaimer" hidden>
+  ⚠ Reconstruído por <strong>Inteligência Artificial</strong> — os horários e totais são uma
+  <strong>suposição das horas trabalhadas</strong> pelo 4º Turno.
+  Domingo = entrada da Segunda · Sábado = saída da Sexta. Não substitui o ponto oficial.
+</div>
+
+<div id="zero-state-overlay" class="zero-overlay" hidden aria-label="Nenhum dado carregado">
+  <svg class="zero-overlay__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <rect x="8" y="6" width="32" height="38" rx="3"/>
+    <path d="M16 16h16M16 22h16M16 28h10"/>
+    <circle cx="35" cy="36" r="7" stroke-width="1.5"/>
+    <path d="M35 32v4l3 2" stroke-width="1.5"/>
+  </svg>
+  <p class="zero-overlay__title">Nenhum dado carregado</p>
+  <p class="zero-overlay__sub">
+    Carregue a planilha <strong>Banco_De_Dados_Dash.xlsx</strong> para visualizar os dados.
+  </p>
+  <label for="upload-diario" class="zero-overlay__cta">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </svg>
+    Carregar Banco_De_Dados_Dash.xlsx
+  </label>
+</div>
+
+<div class="workspace" id="workspace">
+  <div id="upload-overlay" hidden>
+    <div class="upload-overlay-box">
+      <div class="upload-overlay-spinner"></div>
+      Processando planilha…
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-pane">
+    <div class="table-scroll">
+      <div class="pane-title">Colaboradores — Presença</div>
+      <table>
+        <thead>
+          <tr>
+            <th class="th-seq" id="th-seq"></th>
+            <th id="th-recurso">Recurso</th>
+            <th id="th-mat">Matrícula</th>
+            <th id="th-nome">Nome Completo</th>
+            <th id="th-turno">Turno</th>
+            <!-- Day columns injected by JS -->
+            <th class="th-day" id="th-d0" style="display:none"></th>
+            <th class="th-day" id="th-d1" style="display:none"></th>
+            <th class="th-day" id="th-d2" style="display:none"></th>
+            <th class="th-day" id="th-d3" style="display:none"></th>
+            <th class="th-day" id="th-d4" style="display:none"></th>
+            <th class="th-day" id="th-d5" style="display:none"></th>
+            <th id="th-hp">Horas Prev.</th>
+            <th id="th-ht">Horas Trab.</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <tfoot id="tfoot-count">
+          <tr class="tfoot-total">
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- Calendário de seleção de dias -->
+    <div class="breakdown-card">
+      <div class="card-title">Filtrar por Dia</div>
+      <div id="cal-picker"></div>
+      <div class="clock-wrap">
+        <div class="clock-time" id="clock-time">00:00:00</div>
+        <div class="clock-date" id="clock-date"></div>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+<!-- Modal colaborador -->
+<div id="colab-modal-overlay" class="cm-overlay" hidden>
+  <div class="cm-box" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+    <div class="cm-header">
+      <div>
+        <div class="cm-title" id="cm-title"></div>
+        <div class="cm-meta" id="cm-meta"></div>
+      </div>
+      <button class="cm-close" id="cm-close" aria-label="Fechar">✕</button>
+    </div>
+    <div class="cm-body" id="cm-body"></div>
+  </div>
+</div>
+
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <script src="js/cal.js?v=4"></script>
+  <script src="js/xlsx-processor.js?v=2"></script>
+  <script src="js/diario.js?v=4"></script>
+</body>
+</html>
