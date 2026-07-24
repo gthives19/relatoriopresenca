@@ -448,7 +448,7 @@ function computeMetrics(colabs, registros) {
    ───────────────────────────────────────────────────────────────── */
 const F = {
   pct: v => (v * 100).toFixed(1).replace('.', ',') + '%',
-  h: v => v.toFixed(1).replace('.', ',') + 'h',
+  h: v => Number(v.toFixed(1)).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + 'h',
   hInt: v => Math.round(v).toLocaleString('pt-BR') + 'h',
   hMM: sec => {
     const h = Math.floor(sec / 3600);
@@ -605,7 +605,8 @@ function renderHeader() {
   const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
   const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
 
-  document.getElementById('hdr-semana').textContent = `SEMANA ${weekNo} · ${PERIODO.dias}`;
+  document.getElementById('hdr-periodo-lbl').textContent = `PERÍODO: SEMANA ${weekNo}`;
+  document.getElementById('hdr-semana').textContent = PERIODO.dias.toUpperCase();
 }
 
 /* ─────────────────────────────────────────────────────────────────
