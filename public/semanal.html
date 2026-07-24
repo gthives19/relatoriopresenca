@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/semanal.css?v=4" />
+  <link rel="stylesheet" href="css/semanal.css?v=16" />
   <link rel="stylesheet" href="css/cal.css?v=4" />
 </head>
 
@@ -38,6 +38,15 @@
         Presença Diária
       </a>
       <div style="margin-left: auto; display: flex; align-items: center;">
+        <button type="button" class="dash-nav__link upload-nav-btn no-print" onclick="window.print()" title="Exportar / Imprimir em PDF"
+                style="cursor:pointer;border:1px solid rgba(255,255,255,0.2);border-radius:4px;padding:5px 10px;margin-right:12px;background:none;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9V2h9l3 3v4"/>
+            <path d="M19 18h1a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/>
+            <rect x="6" y="14" width="12" height="8" rx="1"/>
+          </svg>
+          <span>Exportar PDF</span>
+        </button>
         <label for="upload-planilha" class="dash-nav__link upload-nav-btn" id="upload-nav-btn" data-state="idle"
                title="Carregar planilha Banco_De_Dados_Dash.xlsx"
                style="cursor:pointer;border:1px solid rgba(255,255,255,0.2);border-radius:4px;padding:5px 10px;margin-right:12px;">
@@ -58,7 +67,6 @@
             <line x1="9" y1="9" x2="15" y2="15"></line>
           </svg>
           <span id="upload-label-text">Atualizar Dados</span>
-          <span class="upload-version-badge" id="upload-version-badge" hidden></span>
         </label>
         <input type="file" id="upload-planilha" accept=".xlsx" hidden>
       </div>
@@ -108,11 +116,15 @@
        ╚══════════════════════════════════════════════════════╝ -->
   <div class="filter-bar" role="search" aria-label="Filtros do dashboard">
 
-    <div class="filter-bar__group">
-      <label class="filter-bar__label" for="filter-setor">SETOR</label>
-      <select class="filter-bar__select" id="filter-setor">
-        <option value="">Todos os Setores</option>
-      </select>
+    <div class="filter-bar__group" id="filterSetorContainer" style="position: relative;">
+      <label class="filter-bar__label">SETOR</label>
+      <div id="filterSetorDropdown" class="filter-bar__select" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;" onclick="toggleSetorDropdown()">
+        <span id="filterSetorText">Todos os Setores</span>
+        <span style="font-size: 10px; color: #6b7280;">&#9660;</span>
+      </div>
+      <div id="filter-setor" style="display: none; position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; width: max-content; background: #fff; border: 1px solid #d2d6dc; border-radius: 4px; max-height: 250px; overflow-y: auto; z-index: 999; padding: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); flex-direction: column; gap: 4px;">
+        <!-- Checkboxes renderizados via JS -->
+      </div>
     </div>
 
     <div class="filter-bar__group">
@@ -182,22 +194,18 @@
 
   <section class="kpi-strip" aria-label="Indicadores-chave">
 
-      <!-- KPI 1 – Colaboradores Ideais -->
-      <div class="kpi">
-        <div class="kpi__head">
-          <img src="icons/silhueta-de-multiplos-usuarios.png" class="kpi__ico kpi__ico--blue" width="40" height="40" alt="Icon" style="filter: invert(27%) sepia(51%) saturate(2878%) hue-rotate(195deg) brightness(96%) contrast(96%);">
-          <span class="kpi__lbl">COLABORADORES<br>IDEAIS</span>
-        </div>
-        <div class="kpi__num" id="kv-ideal" style="text-align:center;">—</div>
-      </div>
-
       <!-- KPI 2 – Status dos Colaboradores (Ativo / Vagas / Afastado) -->
       <div class="kpi kpi--status">
         <div class="kpi__head">
           <img src="icons/silhueta-de-multiplos-usuarios.png" class="kpi__ico kpi__ico--indigo" width="40" height="40" alt="Icon" style="filter: invert(42%) sepia(61%) saturate(464%) hue-rotate(78deg) brightness(96%) contrast(90%);">
-          <span class="kpi__lbl">STATUS<br>COLABORADORES</span>
+          <span class="kpi__lbl">STATUS COLABORADORES</span>
         </div>
         <div class="kpi__status-row">
+          <div class="kpi__status-col">
+            <div class="kpi__status-val kpi__status-val--blue" id="kv-ideal" style="color: #1d4ed8;">—</div>
+            <div class="kpi__status-lbl">IDEAIS</div>
+          </div>
+          <div class="kpi__status-sep"></div>
           <div class="kpi__status-col">
             <div class="kpi__status-val kpi__status-val--green" id="kv-status-ativo">—</div>
             <div class="kpi__status-lbl">ATIVOS</div>
@@ -215,27 +223,6 @@
         </div>
       </div>
 
-      <!-- KPI 3 – Presença Média (ring) -->
-      <div class="kpi kpi--ring">
-        <div class="kpi__lbl kpi__lbl--center">PRESENÇA MÉDIA</div>
-        <div class="kpi__ring-wrap" aria-hidden="true">
-          <svg class="kpi__ring-svg" width="80" height="80" viewBox="0 0 80 80">
-            <defs>
-              <linearGradient id="ring-red-grad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#ff4444"/>
-                <stop offset="100%" stop-color="#8a0000"/>
-              </linearGradient>
-            </defs>
-            <circle class="ring-bg" cx="40" cy="40" r="32" />
-            <circle class="ring-fill" cx="40" cy="40" r="32" id="ring-arc" stroke-dasharray="0 201"
-              stroke-dashoffset="0" />
-          </svg>
-          <span class="kpi__ring-pct" id="kv-presenca-pct">—%</span>
-        </div>
-        <div class="kpi__sub kpi__sub--center">ÍNDICE DE PRESENÇA</div>
-      </div>
-
-      <div class="kpi-divider" aria-hidden="true"></div>
 
       <!-- KPI 4 – Horas Trabalhadas -->
       <div class="kpi kpi--hero">
@@ -278,6 +265,20 @@
         <div class="kpi__sub">TOTAL REALIZADO</div>
       </div>
 
+      <!-- KPI 1 – Meta Semanal -->
+      <div class="kpi kpi--hero">
+        <div class="kpi__head">
+          <svg class="kpi__ico kpi__ico--blue" width="40" height="40" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+          </svg>
+          <span class="kpi__lbl">META SEMANAL</span>
+        </div>
+        <div class="kpi__hero-num" id="kv-meta-semanal">220 TON</div>
+        <div class="kpi__sub">TOTAL DA SEMANA</div>
+      </div>
+
     </section>
 
     <!-- ╔══════════════════════════════════════════════════════╗
@@ -287,16 +288,87 @@
 
       <!-- ─── COMPARATIVO DIÁRIO ─── -->
       <div class="blk blk--comparativo">
+        <div id="comparativo-top-kpis" style="display: flex; justify-content: space-between; align-items: stretch; padding: 20px 20px 0; gap: 20px;">
+          
+          <!-- LADO ESQUERDO (PRESENÇA) -->
+          <div class="kpi-group-left" style="display: contents;">
+            <!-- KPI 3 – Presença Média (ring) -->
+            <div class="kpi kpi--ring">
+              <div class="kpi__lbl kpi__lbl--center">PRESENÇA MÉDIA</div>
+              <div class="kpi__ring-wrap" aria-hidden="true">
+                <svg class="kpi__ring-svg" width="80" height="80" viewBox="0 0 80 80">
+                  <defs>
+                    <linearGradient id="ring-red-grad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#ff4444"/>
+                      <stop offset="100%" stop-color="#8a0000"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-bg" cx="40" cy="40" r="32" />
+                  <circle class="ring-fill" cx="40" cy="40" r="32" id="ring-arc" stroke-dasharray="0 201"
+                    stroke-dashoffset="0" />
+                </svg>
+                <span class="kpi__ring-pct" id="kv-presenca-pct">—%</span>
+              </div>
+              <div class="kpi__sub kpi__sub--center">ÍNDICE DE PRESENÇA</div>
+            </div>
+
+            <!-- KPI 3.5 – Impacto de Férias (ring) -->
+            <div class="kpi kpi--ring" style="border-right: none;">
+              <div class="kpi__lbl kpi__lbl--center">IMPACTO FÉRIAS</div>
+              <div class="kpi__ring-wrap" aria-hidden="true">
+                <svg class="kpi__ring-svg" width="80" height="80" viewBox="0 0 80 80">
+                  <defs>
+                    <linearGradient id="ring-yellow-grad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#f59e0b"/>
+                      <stop offset="100%" stop-color="#b45309"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-bg" cx="40" cy="40" r="32" />
+                  <circle class="ring-fill" style="stroke: url(#ring-yellow-grad)" cx="40" cy="40" r="32" id="ring-arc-ferias" stroke-dasharray="0 201"
+                    stroke-dashoffset="0" />
+                </svg>
+                <span class="kpi__ring-pct" id="kv-ferias-pct">—%</span>
+              </div>
+              <div class="kpi__sub kpi__sub--center">SOBRE ATIVOS</div>
+            </div>
+          </div>
+
+          <!-- LADO DIREITO (FÉRIAS/META) -->
+          <div class="kpi-group-right" style="display: contents;">
+            <!-- NOVO KPI 1 – Meta Ajustada -->
+            <div class="kpi kpi--ring">
+              <div class="kpi__lbl kpi__lbl--center">META AJUSTADA</div>
+              <div style="height: 80px; display: flex; align-items: center; justify-content: center; width: 100%;">
+                <div class="kpi__val" id="kv-meta-ajustada" style="color: var(--navy); font-size: 2.2rem; margin: 0; text-align: center; font-family: var(--f-mono); font-weight: 700;">0 Ton</div>
+              </div>
+              <div class="kpi__sub kpi__sub--center">DESCONTO DE FÉRIAS</div>
+            </div>
+
+            <!-- NOVO KPI 2 – Equivalente Faltas -->
+            <div class="kpi kpi--ring" style="border-right: none;">
+              <div class="kpi__lbl kpi__lbl--center">FALTAS EQUIVALENTES</div>
+              <div style="height: 80px; display: flex; align-items: center; justify-content: center; width: 100%;">
+                <div class="kpi__val" id="kv-equiv-func" style="color: var(--red); font-size: 2.2rem; margin: 0; text-align: center; font-family: var(--f-mono); font-weight: 700;">0</div>
+              </div>
+              <div class="kpi__sub kpi__sub--center">BASEADO EM HORAS PERDIDAS</div>
+            </div>
+          </div>
+
+        </div>
+
         <div class="blk__hdr">COMPARATIVO DIÁRIO (SEG A SEX)</div>
         <table class="dtable" id="daily-table">
           <thead>
             <tr>
               <th class="ta-l">DIA</th>
-              <th>IDEAL</th>
+              <th>ATIVOS</th>
               <th>PRESENTES</th>
               <th>FALTAS</th>
               <th>MEIO PERÍODO</th>
+              <th>ATRASOS</th>
               <th>ATESTADOS</th>
+              <th>FÉRIAS</th>
+              <th>CURSO (APRENDIZ)</th>
               <th>TOTAL AUSÊNCIAS</th>
               <th>% PRESENÇA</th>
             </tr>
@@ -334,10 +406,30 @@
       </div>
 
       <!-- ─── PRESENÇA DIÁRIA (BAR CHART) ─── -->
-      <div class="blk blk--bar">
-        <div class="blk__hdr">PRESENÇA DIÁRIA (%)</div>
-        <div class="blk__body blk__body--chart">
-          <div id="bar-chart" class="bar-chart"></div>
+      <!-- ─── MOTIVOS HORAS PERDIDAS ─── -->
+      <div class="blk blk--motivos">
+        <div class="blk__hdr">MOTIVOS — HORAS PERDIDAS</div>
+        <div class="blk__body">
+          <div class="hrow" id="hrow-falta">
+            <span class="hrow__lbl">FALTAS</span>
+            <span class="hrow__val hrow__val--red" id="kv-mot-falta"></span>
+          </div>
+          <div class="hrow" id="hrow-atraso">
+            <span class="hrow__lbl">ATRASOS</span>
+            <span class="hrow__val hrow__val--orange" id="kv-mot-atraso"></span>
+          </div>
+          <div class="hrow" id="hrow-atestado">
+            <span class="hrow__lbl">ATESTADOS</span>
+            <span class="hrow__val hrow__val--blue" id="kv-mot-atestado"></span>
+          </div>
+          <div class="efic" id="efic-motivos-block">
+            <span class="efic__lbl">TOTAL HORAS PERDIDAS</span>
+            <span class="efic__val" id="kv-mot-total" style="color: var(--red);"></span>
+          </div>
+          <div class="blk__body--donut" style="border-top: 1px solid var(--border-lt); margin-top: 4px; padding-bottom: 0;">
+            <div id="donut-motivos-wrap" class="donut-wrap"></div>
+            <div id="donut-motivos-legend" class="donut-legend"></div>
+          </div>
         </div>
       </div>
 
@@ -432,11 +524,26 @@
     </div>
   </div>
 
+  <!-- Modal Ponto (Batidas) -->
+  <div id="colab-modal-overlay" class="cm-overlay" hidden>
+    <div class="cm-box" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+      <div class="cm-header">
+        <div>
+          <div class="cm-title" id="cm-title"></div>
+          <div class="cm-meta" id="cm-meta"></div>
+        </div>
+        <button class="cm-close" id="cm-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="cm-body" id="cm-body"></div>
+    </div>
+  </div>
+
   </div><!-- /.page -->
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-  <script src="js/cal.js?v=4"></script>
-  <script src="js/xlsx-processor.js?v=2"></script>
-  <script src="js/semanal.js?v=5"></script>
+  <script src="js/cal.js?v=5"></script>
+  <script src="js/bigstore.js?v=2"></script>
+  <script src="js/xlsx-processor.js?v=11"></script>
+  <script src="js/semanal.js?v=7"></script>
   <script>
     /* ── UploadButton — controle de estado e versionamento ── */
     const _EXPECTED = 'banco_de_dados_dash';
@@ -479,9 +586,11 @@
       setUploadState('uploading');
 
       processXlsxClient(file)
-        .then(result => {
-          sessionStorage.setItem('semanal_data', JSON.stringify(result.semanal));
-          sessionStorage.setItem('diario_data',  JSON.stringify(result.diario));
+        .then(result => Promise.all([
+            bigStoreSet('semanal_data', result.semanal),
+            bigStoreSet('diario_data',  result.diario),
+          ]))
+        .then(() => {
           sessionStorage.setItem('data_loaded', '1');
           const v = (parseInt(sessionStorage.getItem('upload_version') || '0') + 1);
           sessionStorage.setItem('upload_version', String(v));

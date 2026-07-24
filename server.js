@@ -23,6 +23,14 @@ function xlTimeToH(v) {
   return Math.round(frac * 24 * 10000) / 10000;
 }
 
+/* Hora (decimal) de término do turno a partir da escala (ex.: "07:45-12:00-13:12-17:45" → 17.75). null se não houver. */
+function turnoFimH(s) {
+  const m = String(s || '').match(/\d{1,2}:\d{2}/g);
+  if (!m || !m.length) return null;
+  const [h, mi] = m[m.length - 1].split(':');
+  return parseInt(h, 10) + parseInt(mi, 10) / 60;
+}
+
 /* ──────────────────────────────────────────────────────────────
    PROCESSAMENTO DO XLSX — retorna { semanal, diario }
    Colunas Dados_Colaboradores: [0]Mat [1]Recurso [2]Nome [3]Setor [4]Turno [5]Status
@@ -101,11 +109,13 @@ function processXlsx(buffer) {
 
   const rows_d = XLSX.utils.sheet_to_json(ws_d, { header: 1, defval: null });
   const { map: CD } = buildColIndex(rows_d[0], [
-    'Data','Turno','Mat.','Nome Completo',
+    'Data','Turno','Matrícula','Nome Completo',
     '1º Entrada','1º Saída','2º Entrada','2º Saída',
     '3º Entrada','3º Saída','4º Entrada','4º Saída',
     'Previstas','Trabalhadas','Falta/Atraso','Observações','Analise',
   ], 'dados');
+  /* compat: a aba 'dados' renomeou 'Mat.' → 'Matrícula' — alias p/ a leitura por 'Mat.' continuar valendo */
+  if (CD[_normKey('Mat.')] == null && CD[_normKey('Matrícula')] != null) CD[_normKey('Mat.')] = CD[_normKey('Matrícula')];
 
   const registros  = [];
   const weekDDMap  = {};
@@ -419,17 +429,19 @@ function processXlsx(buffer) {
 
       /*
        * turnoCompleto (para hoje): determina PRESENTE vs EM ANDAMENTO.
-       * Regra: o turno só está encerrado quando o ÚLTIMO ponto é uma saída.
-       *
+       * Turno dia (1º/2º): fica EM ANDAMENTO até o horário de término do turno
+       *   (último horário da escala em 'Turno', ex.: …-17:45); ao encerrar conclui
+       *   mostrando as horas trabalhadas. Saída final (s2) também conclui.
        * 4º turno (cross-midnight): Excel só computa htXls após saída → htXls > 0.
-       * Turno padrão 2 períodos: s2 é a saída final obrigatória.
-       * Em 2º período (e2 aberto): ainda trabalhando, aguarda s2.
-       * 1 período só (aprendiz/turno curto): s1 é a saída, confirmado por
-       *   htXls >= 60% de hpH (separa "no intervalo às 11h" de "encerrou às 16h").
+       * 3º turno / dias passados: fallback pela heurística antiga (s2 / e2 / ≥60%).
        */
-      const turnoCompleto = is4T   ? htXls > 0
-        : s2r > 0                  ? true
-        : e2r > 0                  ? false
+      const tFimH   = turnoFimH(C(r,CD,'Turno'));
+      const nowHcur = new Date().getHours() + new Date().getMinutes() / 60;
+      const turnoCompleto =
+          is4T                          ? htXls > 0
+        : (isToday && !is3T && tFimH)   ? nowHcur >= tFimH   // hoje, turno dia: SÓ o horário decide (ignora 2ª saída pré-preenchida)
+        : s2r > 0                       ? true
+        : e2r > 0                       ? false
         : s1r > 0 && htXls > 0 && hpH > 0 && htXls >= hpH * 0.6;
 
       const emAnd    = isToday && hasAnyPunch && !turnoCompleto;

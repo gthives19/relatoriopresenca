@@ -1,186 +1,272 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0d1b3e">
-<title>Presença Diária — Gestão de Pessoas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/diario.css?v=4">
-<link rel="stylesheet" href="css/cal.css?v=4">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d1b3e">
+  <title>Presença Diária — Gestão de Pessoas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/diario.css?v=48">
+  <link rel="stylesheet" href="css/cal.css?v=4">
 </head>
+
 <body>
   <nav class="dash-nav" aria-label="Navegação entre dashboards">
     <div class="logo-emp"><img src="icons/logo_consilos.png" alt="Consilos"></div>
     <a href="semanal.html" class="dash-nav__link">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
-        <path d="M3 9h18M9 9v13" stroke="currentColor" stroke-width="1.8"/>
+        <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8" />
+        <path d="M3 9h18M9 9v13" stroke="currentColor" stroke-width="1.8" />
       </svg>
       Relatório Semanal
     </a>
     <a href="diario.html" class="dash-nav__link dash-nav__link--active" aria-current="page">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
-        <path d="M3 9h18" stroke="currentColor" stroke-width="1.8"/>
-        <circle cx="8" cy="14" r="1" fill="currentColor"/>
-        <circle cx="12" cy="14" r="1" fill="currentColor"/>
-        <circle cx="16" cy="14" r="1" fill="currentColor"/>
+        <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8" />
+        <path d="M3 9h18" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="8" cy="14" r="1" fill="currentColor" />
+        <circle cx="12" cy="14" r="1" fill="currentColor" />
+        <circle cx="16" cy="14" r="1" fill="currentColor" />
       </svg>
       Presença Diária
     </a>
-    <label for="upload-diario" class="dash-nav__link" id="upload-nav-btn" style="cursor:pointer;margin-left:auto;" title="Carregar planilha Banco_De_Dados_Dash.xlsx">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="17 8 12 3 7 8"/>
-        <line x1="12" y1="3" x2="12" y2="15"/>
-      </svg>
-      <span id="upload-label-text">Carregar Dados</span>
-    </label>
-    <input type="file" id="upload-diario" accept=".xlsx" hidden>
+    <div style="margin-left: auto; display: flex; align-items: center;">
+      <button type="button" class="dash-nav__link upload-nav-btn no-print" onclick="exportMaq()"
+        title="Exportar visão simplificada de máquinas/realocações"
+        style="cursor:pointer;border:1px solid rgba(255,255,255,0.2);border-radius:4px;padding:5px 10px;margin-right:8px;background:none;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M3 9h18M9 3v18" />
+        </svg>
+        <span>Exportar Máq.</span>
+      </button>
+      <button type="button" class="dash-nav__link upload-nav-btn no-print" onclick="window.print()"
+        title="Exportar / Imprimir em PDF"
+        style="cursor:pointer;border:1px solid rgba(255,255,255,0.2);border-radius:4px;padding:5px 10px;margin-right:12px;background:none;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9V2h9l3 3v4" />
+          <path d="M19 18h1a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1" />
+          <rect x="6" y="14" width="12" height="8" rx="1" />
+        </svg>
+        <span>Exportar PDF</span>
+      </button>
+      <label for="upload-diario" class="dash-nav__link upload-nav-btn" id="upload-nav-btn" data-state="idle"
+        title="Carregar planilha Banco_De_Dados_Dash.xlsx"
+        style="cursor:pointer;border:1px solid rgba(255,255,255,0.2);border-radius:4px;padding:5px 10px;margin-right:12px;">
+        <svg id="upload-ico-up" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <svg id="upload-ico-spin" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" class="upload-spin" hidden>
+          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+        </svg>
+        <svg id="upload-ico-ok" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" hidden>
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <svg id="upload-ico-err" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" hidden>
+          <circle cx="12" cy="12" r="10" />
+          <line x1="15" y1="9" x2="9" y2="15" />
+          <line x1="9" y1="9" x2="15" y2="15" />
+        </svg>
+        <span id="upload-label-text">Atualizar Dados</span>
+      </label>
+      <input type="file" id="upload-diario" accept=".xlsx" hidden>
+    </div>
   </nav>
 
 
-<div class="filters-bar">
-  <div class="search-wrap">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="text" id="searchBox" placeholder="Buscar por nome, matrícula ou recurso…" oninput="applyFilters()">
-  </div>
+  <div class="filters-bar">
+    <div class="search-wrap" style="flex: 0 1 1230px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.35-4.35" />
+      </svg>
+      <input type="text" id="searchBox" placeholder="Buscar por nome, matrícula ou recurso…" oninput="applyFilters()">
+    </div>
 
-  <div class="fb-group">
-    <label class="fb-label" for="filterSetor">SETOR</label>
-    <select class="fb-select" id="filterSetor" onchange="applyFilters()">
-      <option value="">Todos os Setores</option>
+    <div class="fb-group" id="filterSetorContainer" style="position: relative; min-width: 260px;">
+      <label class="fb-label">SETOR</label>
+      <div id="filterSetorDropdown" class="fb-select"
+        style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;"
+        onclick="toggleSetorDropdown()">
+        <span id="filterSetorText">Todos os Setores</span>
+        <span style="font-size: 10px; color: #6b7280;">&#9660;</span>
+      </div>
+      <div id="filterSetorList"
+        style="display: none; position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; width: max-content; background: #fff; border: 1px solid #d2d6dc; border-radius: 4px; max-height: 250px; overflow-y: auto; z-index: 999; padding: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); flex-direction: column; gap: 4px;">
+        <!-- Checkboxes renderizados via JS -->
+      </div>
+    </div>
+
+    <div class="fb-group">
+      <label class="fb-label" for="filterTurno">TURNO</label>
+      <select class="fb-select" id="filterTurno" onchange="applyFilters()">
+        <option value="">Todos os Turnos</option>
+      </select>
+    </div>
+
+    <select class="fb-select" id="filterStatus" onchange="applyFilters()">
+      <option value="">Todos os Status</option>
+      <option value="PRESENTE">Presentes</option>
+      <option value="AUSENTE">Ausentes</option>
+      <option value="EM ANDAMENTO">Em Andamento</option>
+      <option value="AGUARDANDO">Aguardando</option>
+      <option value="CURSO">Curso (Aprendiz)</option>
+      <option value="FÉRIAS">Férias</option>
+      <option value="AFASTAMENTO">Afastamento</option>
     </select>
+
+    <button class="fb-clear-btn" id="clearFiltersBtn" onclick="clearAllFilters()" title="Limpar todos os filtros">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+      Limpar Filtros
+    </button>
   </div>
 
-  <div class="fb-group">
-    <label class="fb-label" for="filterTurno">TURNO</label>
-    <select class="fb-select" id="filterTurno" onchange="applyFilters()">
-      <option value="">Todos os Turnos</option>
-    </select>
+  <div id="ia-4t-disclaimer" class="ia-disclaimer" hidden>
+    ⚠ Reconstruído por <strong>Inteligência Artificial</strong> — os horários e totais são uma
+    <strong>suposição das horas trabalhadas</strong> pelo 4º Turno.
+    Domingo = entrada da Segunda · Sábado = saída da Sexta. Não substitui o ponto oficial.
   </div>
 
-  <select class="fb-select" id="filterStatus" onchange="applyFilters()">
-    <option value="">Todos os Status</option>
-    <option value="PRESENTE">Presentes</option>
-    <option value="AUSENTE">Ausentes</option>
-    <option value="EM ANDAMENTO">Em Andamento</option>
-    <option value="AGUARDANDO">Aguardando</option>
-    <option value="FÉRIAS">Férias</option>
-    <option value="AFASTAMENTO">Afastamento</option>
-  </select>
-
-  <button class="fb-clear-btn" id="clearFiltersBtn" onclick="clearAllFilters()" title="Limpar todos os filtros">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-    Limpar Filtros
-  </button>
-
-  <span class="last-update" id="lastUpdate"></span>
-</div>
-
-<div id="ia-4t-disclaimer" class="ia-disclaimer" hidden>
-  ⚠ Reconstruído por <strong>Inteligência Artificial</strong> — os horários e totais são uma
-  <strong>suposição das horas trabalhadas</strong> pelo 4º Turno.
-  Domingo = entrada da Segunda · Sábado = saída da Sexta. Não substitui o ponto oficial.
-</div>
-
-<div id="zero-state-overlay" class="zero-overlay" hidden aria-label="Nenhum dado carregado">
-  <svg class="zero-overlay__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-    <rect x="8" y="6" width="32" height="38" rx="3"/>
-    <path d="M16 16h16M16 22h16M16 28h10"/>
-    <circle cx="35" cy="36" r="7" stroke-width="1.5"/>
-    <path d="M35 32v4l3 2" stroke-width="1.5"/>
-  </svg>
-  <p class="zero-overlay__title">Nenhum dado carregado</p>
-  <p class="zero-overlay__sub">
-    Carregue a planilha <strong>Banco_De_Dados_Dash.xlsx</strong> para visualizar os dados.
-  </p>
-  <label for="upload-diario" class="zero-overlay__cta">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-      <polyline points="17 8 12 3 7 8"/>
-      <line x1="12" y1="3" x2="12" y2="15"/>
+  <div id="zero-state-overlay" class="zero-overlay" hidden aria-label="Nenhum dado carregado">
+    <svg class="zero-overlay__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"
+      stroke-linecap="round">
+      <rect x="8" y="6" width="32" height="38" rx="3" />
+      <path d="M16 16h16M16 22h16M16 28h10" />
+      <circle cx="35" cy="36" r="7" stroke-width="1.5" />
+      <path d="M35 32v4l3 2" stroke-width="1.5" />
     </svg>
-    Carregar Banco_De_Dados_Dash.xlsx
-  </label>
-</div>
-
-<div class="workspace" id="workspace">
-  <div id="upload-overlay" hidden>
-    <div class="upload-overlay-box">
-      <div class="upload-overlay-spinner"></div>
-      Processando planilha…
-    </div>
+    <p class="zero-overlay__title">Nenhum dado carregado</p>
+    <p class="zero-overlay__sub">
+      Carregue a planilha <strong>Banco_De_Dados_Dash.xlsx</strong> para visualizar os dados.
+    </p>
+    <label for="upload-diario" class="zero-overlay__cta">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      Carregar Banco_De_Dados_Dash.xlsx
+    </label>
   </div>
 
-  <!-- TABLE -->
-  <div class="table-pane">
-    <div class="table-scroll">
-      <div class="pane-title">Colaboradores — Presença</div>
-      <table>
-        <thead>
-          <tr>
-            <th class="th-seq" id="th-seq"></th>
-            <th id="th-recurso">Recurso</th>
-            <th id="th-mat">Matrícula</th>
-            <th id="th-nome">Nome Completo</th>
-            <th id="th-turno">Turno</th>
-            <!-- Day columns injected by JS -->
-            <th class="th-day" id="th-d0" style="display:none"></th>
-            <th class="th-day" id="th-d1" style="display:none"></th>
-            <th class="th-day" id="th-d2" style="display:none"></th>
-            <th class="th-day" id="th-d3" style="display:none"></th>
-            <th class="th-day" id="th-d4" style="display:none"></th>
-            <th class="th-day" id="th-d5" style="display:none"></th>
-            <th id="th-hp">Horas Prev.</th>
-            <th id="th-ht">Horas Trab.</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-        <tfoot id="tfoot-count">
-          <tr class="tfoot-total">
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  </div>
-
-  <!-- SIDEBAR -->
-  <div class="sidebar">
-
-    <!-- Calendário de seleção de dias -->
-    <div class="breakdown-card">
-      <div class="card-title">Filtrar por Dia</div>
-      <div id="cal-picker"></div>
-      <div class="clock-wrap">
-        <div class="clock-time" id="clock-time">00:00:00</div>
-        <div class="clock-date" id="clock-date"></div>
+  <div class="workspace" id="workspace">
+    <div id="upload-overlay" hidden>
+      <div class="upload-overlay-box">
+        <div class="upload-overlay-spinner"></div>
+        Processando planilha…
       </div>
     </div>
 
-
-  </div>
-</div>
-<!-- Modal colaborador -->
-<div id="colab-modal-overlay" class="cm-overlay" hidden>
-  <div class="cm-box" role="dialog" aria-modal="true" aria-labelledby="cm-title">
-    <div class="cm-header">
-      <div>
-        <div class="cm-title" id="cm-title"></div>
-        <div class="cm-meta" id="cm-meta"></div>
+    <!-- TABLE -->
+    <div class="table-pane">
+      <div class="table-scroll">
+        <div class="pane-title">Colaboradores — Presença</div>
+        <table>
+          <thead>
+            <tr>
+              <th class="th-seq" id="th-seq"></th>
+              <th id="th-recurso">Recurso</th>
+              <th id="th-mat">Mat.</th>
+              <th id="th-nome">Nome</th>
+              <!-- Day columns injected by JS -->
+              <th class="th-day" id="th-d0" style="display:none"></th>
+              <th class="th-day" id="th-d1" style="display:none"></th>
+              <th class="th-day" id="th-d2" style="display:none"></th>
+              <th class="th-day" id="th-d3" style="display:none"></th>
+              <th class="th-day" id="th-d4" style="display:none"></th>
+              <th class="th-day" id="th-d5" style="display:none"></th>
+              <th id="th-hp">Horas Prev.</th>
+              <th id="th-ht">Horas Trab.</th>
+              <th id="th-he">Horas Extras</th>
+              <th id="th-obs">Observação</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+          <tfoot id="tfoot-count">
+            <tr class="tfoot-total">
+            </tr>
+          </tfoot>
+        </table>
       </div>
-      <button class="cm-close" id="cm-close" aria-label="Fechar">✕</button>
     </div>
-    <div class="cm-body" id="cm-body"></div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Calendário de seleção de dias -->
+      <div class="breakdown-card">
+        <div class="card-title">Filtrar por Dia</div>
+        <div id="cal-picker"></div>
+        <div class="clock-wrap">
+          <div class="clock-time" id="clock-time">00:00:00</div>
+          <div class="clock-date" id="clock-date"></div>
+        </div>
+      </div>
+
+      <!-- Máquinas paradas -->
+      <div class="breakdown-card" id="maquinas-card" hidden>
+        <div class="card-title">Máquinas Paradas <span class="mq-count" id="mq-count"></span></div>
+        <div id="maquinas-list"></div>
+      </div>
+
+      <!-- KPIs 1º turno · Estamparia (formato KPI, abaixo de Máquinas Paradas) -->
+      <div class="breakdown-card" id="kpi-estamparia-card" hidden>
+        <div class="card-title">1º Turno · Estamparia</div>
+        <div class="dk-kpi">
+          <img src="icons/silhueta-de-multiplos-usuarios.png" class="dk-kpi__ico" width="30" height="30" alt="">
+          <div class="dk-kpi__num" id="dk-ideal">—</div>
+          <div class="dk-kpi__lbl">Colaboradores Ideais</div>
+        </div>
+        <div class="dk-status">
+          <div class="dk-status__item"><span class="dk-status__val dk-status__val--green" id="dk-ativo">—</span><span
+              class="dk-status__lbl">Ativos</span></div>
+          <div class="dk-status__item"><span class="dk-status__val dk-status__val--orange" id="dk-vagas">—</span><span
+              class="dk-status__lbl">Vagas</span></div>
+          <div class="dk-status__item"><span class="dk-status__val dk-status__val--blue" id="dk-ferias">—</span><span
+              class="dk-status__lbl">Férias</span></div>
+          <div class="dk-status__item"><span class="dk-status__val dk-status__val--red" id="dk-afas">—</span><span
+              class="dk-status__lbl">Afastados</span></div>
+        </div>
+      </div>
+
+    </div>
   </div>
-</div>
+  <!-- Modal colaborador -->
+  <div id="colab-modal-overlay" class="cm-overlay" hidden>
+    <div class="cm-box" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+      <div class="cm-header">
+        <div>
+          <div class="cm-title" id="cm-title"></div>
+          <div class="cm-meta" id="cm-meta"></div>
+        </div>
+        <button class="cm-close" id="cm-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="cm-body" id="cm-body"></div>
+    </div>
+  </div>
 
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <script src="js/cal.js?v=4"></script>
-  <script src="js/xlsx-processor.js?v=2"></script>
-  <script src="js/diario.js?v=4"></script>
+  <script src="js/bigstore.js?v=1"></script>
+  <script src="js/xlsx-processor.js?v=12"></script>
+  <script src="js/diario.js?v=38"></script>
 </body>
+
 </html>
