@@ -432,8 +432,10 @@ function computeMetrics(colabs, registros) {
   const heTrabH = heFiltrada.reduce((s, w) => s + w.h, 0) / 3600;
   const heAprov = hePrevH > 0 ? heTrabH / hePrevH : 0;
 
+  const avgFerias = porDia.reduce((s, d) => s + d.ferias, 0) / porDia.length;
+
   return {
-    porDia, avgIdeal, avgPres, avgPct, feriasPct,
+    porDia, avgIdeal, avgPres, avgPct, feriasPct, avgFerias,
     countAtivo, countVagas, countAfas,
     hPrev, hTrab, hPerd, efic,
     hPerdAtestado, hPerdAtraso, hPerdFalta,
@@ -623,11 +625,29 @@ function renderKPIs(m) {
   animateRing(m.feriasPct, D + 100, 'ring-arc-ferias', 'kv-ferias-pct');
   
   // Novos KPIs
-  const metaAjustada = 220 * (1 - m.feriasPct);
+  let metaBase = 220;
+  if (typeof RAW !== 'undefined' && RAW && RAW.metaSemanalData) {
+    if (STATE.setor && STATE.setor.length === 1 && RAW.metaSemanalData[STATE.setor[0]] !== undefined) {
+      metaBase = RAW.metaSemanalData[STATE.setor[0]];
+    } else if (STATE.setor && STATE.setor.length > 1) {
+      metaBase = STATE.setor.reduce((acc, s) => acc + (RAW.metaSemanalData[s] || 0), 0);
+      if (metaBase === 0) metaBase = 220;
+    }
+  }
+
+  const metaAjustada = metaBase * (1 - m.feriasPct);
+  countUp(g('kv-meta-semanal'), metaBase, v => String(Math.round(v)) + ' TON', D);
   countUp(g('kv-meta-ajustada'), metaAjustada, v => String(Math.round(v)) + ' TON', D);
+
   
   const equivFaltas = m.hPerd / 40.5;
-  countUp(g('kv-equiv-func'), equivFaltas, v => String(Math.round(v)), D);
+  const equivFerias = m.avgFerias || 0;
+  const elEquiv = g('kv-equiv-func');
+  if (elEquiv) {
+    const valFaltas = Math.round(equivFaltas);
+    const valFerias = Math.round(equivFerias);
+    elEquiv.textContent = `${valFaltas} + ${valFerias} = ${valFaltas + valFerias}`;
+  }
 
   countUp(g('kv-htrab'), m.hTrab, F.h, D);
   countUp(g('kv-hperd'), m.hPerd, F.h, D);

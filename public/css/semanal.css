@@ -1889,9 +1889,11 @@ body {
   }
 
   /* Reduz os números gigantes para caberem nas caixas menores */
-  #kv-meta-ajustada,
-  #kv-equiv-func {
+  #kv-meta-ajustada {
     font-size: 1.7rem !important;
+  }
+  #kv-equiv-func {
+    font-size: 1.3rem !important;
   }
 
   .kpi__ring-pct {
@@ -1903,7 +1905,8 @@ body {
   .filter-bar,
   .modal-overlay,
   .no-print,
-  #upload-nav-btn {
+  #upload-nav-btn,
+  .dash-nav {
     display: none !important;
   }
 
@@ -2443,3 +2446,4 @@ body {
 .blk--comparativo .kpi__ring-pct {
   font-weight: 700;
 }
+

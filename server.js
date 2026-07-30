@@ -552,8 +552,24 @@ function processXlsx(buffer) {
   const setores = [...new Set(colabs.filter(c=>c.status==='Ativo').map(c=>c.setor).filter(Boolean))].sort();
   const turnos  = [...new Set(colabs.filter(c=>c.status==='Ativo').map(c=>c.turno).filter(Boolean))].sort();
 
+  /* ── Meta Semanal ── */
+  const metaSemanalData = {};
+  const ws_meta = wb.Sheets['Meta_Semanal'];
+  if (ws_meta) {
+    const rows_meta = XLSX.utils.sheet_to_json(ws_meta, { header: 1, defval: null });
+    for (let i = 1; i < rows_meta.length; i++) {
+      const row = rows_meta[i];
+      if (!row) continue;
+      const setor = String(row[0] || '').trim();
+      const meta = parseFloat(row[1]);
+      if (setor && !isNaN(meta)) {
+        metaSemanalData[setor] = meta;
+      }
+    }
+  }
+
   return {
-    semanal: { colabs, registros, heSabado, heByWeek, semanas, semana, periodo, datasMap },
+    semanal: { colabs, registros, heSabado, heByWeek, semanas, semana, periodo, datasMap, metaSemanalData },
     diario:  { records, setores, turnos, dates: sortedDates },
     ponto4t,
     info: { colabs: colabs.length, registros: registros.length, heSabado: heSabado.length, diario: records.length, semana, periodo, datasMap },
